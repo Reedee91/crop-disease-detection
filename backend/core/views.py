@@ -3,11 +3,12 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .models import User
+from .models import User, Crop
 from .serializers import (
     RegisterSerializer,
     ProfileSerializer,
-    ChangePasswordSerializer
+    ChangePasswordSerializer,
+    CropSerializer
 )
 
 
@@ -40,3 +41,10 @@ class ChangePasswordView(generics.GenericAPIView):
         return Response({
             "message": "Password changed successfully."
         })
+
+
+class CropListView(generics.ListAPIView):
+
+    queryset = Crop.objects.filter(is_active=True)
+    serializer_class = CropSerializer
+    permission_classes = [AllowAny]

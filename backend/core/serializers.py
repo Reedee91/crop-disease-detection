@@ -1,6 +1,6 @@
  
 from rest_framework import serializers
-from .models import User
+from .models import User, Crop
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -75,3 +75,13 @@ class ChangePasswordSerializer(serializers.Serializer):
         user.save()
 
         return user
+class CropSerializer(serializers.ModelSerializer):
+
+     class Meta:
+        model = Crop
+        fields = [
+            'crop_id',
+            'name_en',
+            'name_bn',
+            'is_active'
+        ]

@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
 
     "core",
@@ -219,6 +220,10 @@ SIMPLE_JWT = {
     "USER_ID_FIELD": "user_id",
 
     "USER_ID_CLAIM": "user_id",
+
+    "ROTATE_REFRESH_TOKENS": False,
+
+    "BLACKLIST_AFTER_ROTATION": True,
 }
 
 

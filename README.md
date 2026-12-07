@@ -1,330 +1,249 @@
- 
-# AI-Based Crop Disease Detection and Solution Recommendation System for Bangladeshi Farmers
+# 🌱 AI-Based Crop Disease Detection and Solution Recommendation System
 
-## Project Information
+An AI-powered crop disease detection and solution recommendation platform designed to help Bangladeshi farmers identify crop diseases and access useful agricultural guidance.
 
-**Course Code:** CSE4104  
-**Team ID:** CSE4104-7G-T02  
-**Department:** Computer Science and Engineering  
-**University:** Northern University of Business and Technology, Khulna
+**Course:** Software Development III (CSE-4104)  
+**Section:** 7G  
+**Team:** CSE4104-7G-T02  
+**University:** Northern University of Business & Technology, Khulna
 
-## Project Overview
+---
 
-The AI-Based Crop Disease Detection and Solution Recommendation System is designed to help Bangladeshi farmers identify crop diseases using images of affected plant leaves.
+## 📌 Project Overview
 
-Users will be able to upload crop images, and the AI model will analyze the images to predict possible diseases and provide confidence scores.
+Agriculture plays an important role in Bangladesh. Farmers often face difficulties identifying crop diseases at an early stage, which can lead to reduced crop production and financial losses.
 
-The system will also provide disease explanations, causes, treatment recommendations, and prevention methods using a verified agricultural knowledge base.
+Our project aims to develop a system where farmers can upload images of affected crop leaves. The proposed AI model will analyze the images and identify possible diseases. The system will then provide disease explanations, symptoms, causes, treatment recommendations, and preventive measures.
 
-Our main goal is to make crop disease identification easier and more accessible for farmers.
+**Main Concept:**
 
-## Project Objectives
+`Disease → Explanation → Solution`
 
-- Detect crop diseases using AI and image processing.
-- Allow farmers to upload crop leaf images.
-- Display predicted disease names and confidence scores.
-- Provide disease explanations and treatment guidance.
-- Maintain users' disease detection history.
-- Provide a simple and user-friendly interface.
+## 🎯 Project Objectives
 
-## Main Features
+- Develop an AI-based crop disease detection system.
+- Provide a user-friendly platform for Bangladeshi farmers.
+- Implement secure user registration and authentication.
+- Manage crop and disease information.
+- Provide agricultural guidance in English and Bangla.
+- Allow users to upload crop images.
+- Maintain detection history.
+- Integrate AI-based prediction with the backend.
 
-### User Features
-- User Registration and Login
-- User Profile Management
-- Farmer Dashboard
-- Crop Information
-- Upload Crop Images
-- AI-Based Disease Detection
-- Disease Prediction with Confidence Score
-- Treatment and Prevention Recommendations
-- Detection History
+## ✨ Key Features
 
-### Admin Features
-- Admin Login
-- User Management
-- Crop Management
-- Disease Information Management
-- Treatment and Prevention Management
-- System Monitoring
+- User registration and login.
+- JWT-based authentication.
+- Farmer, Expert, and Admin user roles.
+- User profile management.
+- Crop and disease information.
+- English and Bangla disease guidance.
+- Crop leaf image upload.
+- Detection history management.
+- Secure password hashing.
+- REST API integration.
 
-### Expert Features
-- Review Disease Information
-- Verify Treatment Recommendations
-- Update Agricultural Knowledge
+**Development note:** Image uploading and detection history are implemented. Actual AI-based disease prediction is planned for the next development phase.
 
-## Technology Stack
+## 🛠️ Technology Stack
 
-| Component | Technology |
+| Technology | Purpose |
 |---|---|
-| Frontend | React.js (Vite) |
-| Backend | Python Django |
-| API Development | Django REST Framework |
-| Database | PostgreSQL |
-| Authentication | JWT |
-| Password Security | Django Password Hashing |
-| AI Model | CNN / MobileNetV2 |
-| Image Processing | OpenCV, Pillow |
-| AI Content Support | Gemini API (Optional) |
-| API Testing | Postman |
-| Version Control | Git and GitHub |
-| Deployment | Vercel and Render |
+| Python | Backend programming |
+| Django | Backend framework |
+| Django REST Framework | REST API development |
+| PostgreSQL | Database management |
+| SimpleJWT | Authentication |
+| Pillow | Image handling |
+| OpenCV | Image processing |
+| Postman | API testing |
+| Git & GitHub | Version control |
+| Visual Studio Code | Development environment |
 
-## Backend Development
+## 🗄️ Database Overview
 
-The backend is being developed using Django and Django REST Framework.
+The project uses PostgreSQL with Django ORM.
 
-The backend will handle:
-- User registration and authentication
-- User profile management
-- Crop and disease information
-- Image upload requests
-- Detection history
-- Treatment and prevention information
-- Database communication
-- API request validation and error handling
+**Database Name:** `crop_disease_db_v2`
 
-## Database Design
+There are 7 main application tables:
 
-The system will use PostgreSQL as its relational database.
-
-The planned database models include:
-
-| Model | Description |
+| Table | Description |
 |---|---|
-| User | Stores user information and roles |
-| Crop | Stores crop details |
-| Disease | Stores disease information |
-| DiseaseGuidance | Stores treatment and prevention information |
-| DetectionHistory | Stores uploaded images and prediction results |
-| ExpertVerification | Stores expert verification information |
+| core_user | User account information |
+| core_crop | Crop information |
+| core_disease | Disease information |
+| core_knowledgesource | Agricultural knowledge sources |
+| core_diseaseguidance | Disease treatment and prevention guidance |
+| core_detection | Uploaded images and detection records |
+| core_systemsettings | System configuration |
 
-The final database structure will follow the approved ER Diagram and System Design.
+The database contains 18 tables in total, including Django built-in and JWT blacklist tables.
 
-## Authentication System
+## 🔗 Backend API Endpoints
 
-The authentication system will include:
-
-- User Registration
-- User Login
-- Secure Password Hashing
-- JWT Authentication
-- User Role Management
-- Protected API Endpoints
-- Logout and Token Management
-
-## API Development
-
-The following APIs are planned for the system.
-
-### Authentication APIs
+The backend uses Django REST Framework.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/register/` | Register a new user |
+| POST | `/api/register/` | User registration |
 | POST | `/api/login/` | User login |
 | POST | `/api/logout/` | User logout |
+| POST | `/api/token/refresh/` | Refresh access token |
+| GET | `/api/profile/` | Retrieve user profile |
+| PUT/PATCH | `/api/profile/` | Update user profile |
+| POST | `/api/change-password/` | Change password |
+| GET | `/api/crops/` | Retrieve crop list |
+| GET | `/api/diseases/` | Retrieve disease list |
+| GET | `/api/disease-guidance/` | Retrieve disease guidance |
+| POST | `/api/detection/upload/` | Upload crop image |
+| GET | `/api/detection/history/` | Retrieve detection history |
 
-### User APIs
+**API Base URL (Local Development):**
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/profile/` | View user profile |
-| PUT | `/api/profile/` | Update user profile |
+`http://127.0.0.1:8000/`
 
-### Crop and Disease APIs
+Some endpoints require JWT authentication.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/crops/` | Get crop list |
-| GET | `/api/diseases/` | Get disease list |
-| GET | `/api/diseases/<id>/` | Get disease details |
+## 🧪 API Testing
 
-### Detection APIs
+Postman is used to test the backend APIs.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/detection/` | Submit crop image for detection |
-| GET | `/api/detection/history/` | View detection history |
+Testing includes:
 
-**Note:** These are planned API endpoints. Their implementation and testing status will be updated as development progresses.
+- Successful user registration and login.
+- Duplicate email validation.
+- Invalid login credentials.
+- User profile retrieval and updates.
+- Password changes.
+- Crop and disease retrieval.
+- Image uploading.
+- Detection history retrieval.
+- Logout and refresh-token blacklisting.
 
-## Backend Project Structure
+## ⚙️ Backend Installation and Setup
 
-```text
-crop-disease-detection/
-│
-├── frontend/
-│
-├── backend/
-│   ├── config/
-│   ├── accounts/
-│   ├── crops/
-│   ├── diseases/
-│   ├── detection/
-│   ├── manage.py
-│   └── requirements.txt
-│
-├── database/
-│
-├── ai_model/
-│
-├── documentation/
-│
-├── postman/
-│
-├── design/
-│
-├── README.md
-└── .gitignore
-```
-
-## Backend Setup Instructions
-
-### Prerequisites
-
-Install the following tools:
-
-- Python
-- PostgreSQL
-- Visual Studio Code
-- Git
-- Postman
-
-### Step 1: Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Reedee91/crop-disease-detection.git
 ```
 
-### Step 2: Open the Project
+### 2. Open the project directory
 
 ```bash
 cd crop-disease-detection
 ```
 
-### Step 3: Navigate to Backend
-
-```bash
-cd backend
-```
-
-### Step 4: Create a Virtual Environment
+### 3. Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-### Step 5: Activate Virtual Environment
+### 4. Activate the environment
 
-For Windows:
+**Windows:**
 
 ```bash
 venv\Scripts\activate
 ```
 
-### Step 6: Install Dependencies
+### 5. Install dependencies
 
-After creating the backend requirements.txt file:
+If a `requirements.txt` file is available:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 7: Run Database Migrations
+### 6. Configure PostgreSQL
 
-After configuring PostgreSQL and creating the Django models:
+Create and configure the database:
+
+```text
+crop_disease_db_v2
+```
+
+Set the database credentials and other required environment variables according to the backend configuration.
+
+### 7. Run database migrations
 
 ```bash
 python manage.py makemigrations
 python manage.py migrate
 ```
 
-### Step 8: Start the Development Server
+### 8. Start the development server
 
 ```bash
 python manage.py runserver
 ```
 
-The backend development server will run at:
+Open:
 
-http://127.0.0.1:8000/
+`http://127.0.0.1:8000/`
 
-**Note:** These instructions describe the planned setup. They will work after the corresponding backend files, dependencies, and database configuration have been created.
+**Note:** Run Django commands from the directory containing `manage.py`. Configure the database and environment variables before starting the server.
 
-## API Testing
+## 👥 Team Members
 
-Postman will be used to test the backend APIs.
+| Name | Student ID | Responsibility |
+|---|---|---|
+| Arnob Basak | 11230321491 | Team Leader & System Analysis |
+| Sheikh Mofazzal Hossain | 11230321472 | Frontend Development & UI |
+| Subaita Kamal Reedee | 11230321291 | Backend Development & Database Management |
+| Zareen Tasnim Mou | 11230321289 | AI/ML Model Development & Image Processing |
 
-Testing will include:
+## 🚧 Current Development Progress
 
-- User Registration
-- User Login
-- Authentication
-- Profile Management
-- Crop and Disease Information
-- Image Upload
-- Detection History
-- Invalid Request Handling
+**Completed:**
+- Django backend configuration.
+- PostgreSQL database implementation.
+- Database models and migrations.
+- User registration and login.
+- JWT authentication.
+- User profile management.
+- Crop and disease APIs.
+- Disease guidance API implementation.
+- Crop image upload.
+- Detection history.
+- Postman API testing.
 
-## Development Roadmap
+**In Progress / Planned:**
+- AI model training and integration.
+- Automatic disease prediction.
+- Prediction confidence calculation.
+- Adding verified agricultural guidance.
+- Frontend-backend integration.
+- End-to-end testing.
 
-| Phase | Development Tasks |
-|---|---|
-| Phase 1 | Project Proposal and SRS |
-| Phase 2 | System Design and Architecture |
-| Phase 3 | UI/UX Design |
-| Phase 4 | Backend and Database Implementation |
-| Phase 5 | Frontend Development |
-| Phase 6 | AI Model Development and Integration |
-| Phase 7 | Testing and Debugging |
-| Phase 8 | Deployment and Final Documentation |
+## 🔮 Future Improvements
 
-## Team Information
+- Integrate a trained AI crop disease detection model.
+- Improve prediction accuracy.
+- Expand crop and disease datasets.
+- Add verified agricultural recommendations.
+- Improve user experience.
+- Optimize application performance and security.
 
-| Name | Student ID | Role | GitHub |
-|---|---|---|---|
-| Arnob Basak (Leader) | 11230321491 | Team Coordination and System Analysis | [Basak725](https://github.com/Basak725) |
-| Sheikh Mofazzal Hossain | 11230321472 | Frontend Development and UI Design | [SMHthree1](https://github.com/SMHthree1) |
-| Subaita Kamal Reedee | 11230321291 | Backend Development and Database | [Reedee91](https://github.com/Reedee91) |
-| Zareen Tasnim Mou | 11230321289 | AI/ML and Image Processing | [mou-1703](https://github.com/mou-1703) |
+## 📚 Project Documentation
 
-## Current Development Progress
+The project documentation includes:
 
-| Task | Status |
-|---|---|
-| Project Proposal | Completed |
-| SRS Documentation | Completed |
-| System Design | Completed |
-| UI/UX Design | Completed / In Progress |
-| Backend Environment Setup | Planned |
-| PostgreSQL Database Setup | Planned |
-| Authentication APIs | Planned |
-| Core API Development | Planned |
-| API Testing | Planned |
-| Frontend Integration | Upcoming |
-| AI Model Integration | Upcoming |
-| Deployment | Upcoming |
+- Database Design and ER Diagram.
+- Backend Development Progress Report.
+- Postman API Collection.
 
-*Development statuses will be updated according to actual implementation progress.*
+## 👨‍🏫 Course Information
 
-## Future Improvements
+**Course:** Software Development III  
+**Course Code:** CSE-4104  
+**Section:** 7G  
+**Submitted To:** Md. Riaz Mahmud  
+**Department:** Computer Science and Engineering  
+**University:** Northern University of Business & Technology, Khulna
 
-- Support for additional crop types.
-- Improved disease prediction accuracy.
-- Bangla and English language support.
-- Expert consultation features.
-- Mobile-friendly responsive interface.
+---
 
-## Project Repository
-
-GitHub Repository:
-
-https://github.com/Reedee91/crop-disease-detection
-
-## Submitted To
-
-**Md. Riaz Mahmud**  
-Assistant Professor  
-Department of Computer Science and Engineering  
-Northern University of Business and Technology, Khulna
+⭐ Developed by **Team CSE4104-7G-T02**

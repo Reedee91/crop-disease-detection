@@ -41,8 +41,12 @@ DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 # ALLOWED HOSTS
 # ==========================================
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
-
+ALLOWED_HOSTS = [
+    "127.0.0.1",
+    "localhost",
+    "192.168.0.166",
+    "finishing-sociology-jeremy-think.trycloudflare.com",
+]
 
 # ==========================================
 # INSTALLED APPS
@@ -231,4 +235,12 @@ SIMPLE_JWT = {
 # CORS SETTINGS
 # ==========================================
 
+# Development testing only
 CORS_ALLOW_ALL_ORIGINS = True
+
+
+# ==========================================
+# DEFAULT LANGUAGE / ENCODING
+# ==========================================
+
+DEFAULT_CHARSET = "utf-8"

@@ -10,7 +10,8 @@ from .views import (
     DiseaseGuidanceListView,
     DetectionUploadView,
     DetectionHistoryView,
-    LogoutView
+    LogoutView,
+    AdminDashboardView
 )
 
 from rest_framework_simplejwt.views import (
@@ -48,7 +49,7 @@ urlpatterns = [
         name='disease_guidance'
     ),
 
-    # Detection Image Upload API
+    # Detection Upload API
     path(
         'detection/upload/',
         DetectionUploadView.as_view(),
@@ -60,6 +61,13 @@ urlpatterns = [
         'detection/history/',
         DetectionHistoryView.as_view(),
         name='detection_history'
+    ),
+
+    # Admin Dashboard API
+    path(
+        'admin/dashboard/',
+        AdminDashboardView.as_view(),
+        name='admin_dashboard'
     ),
 
 ]

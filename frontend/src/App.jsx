@@ -1,89 +1,175 @@
-
+ 
 import {
   BrowserRouter,
   Routes,
   Route,
-  Navigate
+  Navigate,
 } from "react-router-dom";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+
 import Dashboard from "./pages/Dashboard";
 import Upload from "./pages/Upload";
 import History from "./pages/History";
 import Profile from "./pages/Profile";
 import Result from "./pages/Result";
 
+import AdminDashboard from "./pages/AdminDashboard";
+import UsersManagement from "./pages/UsersManagement";
+import CropManagement from "./pages/CropManagement";
+import DiseaseManagement from "./pages/DiseaseManagement";
+import AdminDetections from "./pages/AdminDetections";
+import Settings from "./pages/Settings";
+
+import { LanguageProvider } from "./LanguageContext";
+
 import "./App.css";
 
+// Protected Route
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("access");
 
-  return token ? children : <Navigate to="/login" replace />;
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+// Admin Protected Route
+function AdminProtectedRoute({ children }) {
+  const token = localStorage.getItem("access");
+  const role = localStorage.getItem("role");
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (role !== "admin") {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
 }
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
+    <LanguageProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+          {/* Farmer / Expert Protected Routes */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/upload"
+            element={
+              <ProtectedRoute>
+                <Upload />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/upload"
-          element={
-            <ProtectedRoute>
-              <Upload />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/history"
+            element={
+              <ProtectedRoute>
+                <History />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/history"
-          element={
-            <ProtectedRoute>
-              <History />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/result"
+            element={
+              <ProtectedRoute>
+                <Result />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/result"
-          element={
-            <ProtectedRoute>
-              <Result />
-            </ProtectedRoute>
-          }
-        />
+          {/* Admin Protected Routes */}
+          <Route
+            path="/admin-dashboard"
+            element={
+              <AdminProtectedRoute>
+                <AdminDashboard />
+              </AdminProtectedRoute>
+            }
+          />
 
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
+          <Route
+            path="/admin-users"
+            element={
+              <AdminProtectedRoute>
+                <UsersManagement />
+              </AdminProtectedRoute>
+            }
+          />
 
-      </Routes>
-    </BrowserRouter>
+          <Route
+            path="/admin-crops"
+            element={
+              <AdminProtectedRoute>
+                <CropManagement />
+              </AdminProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin-diseases"
+            element={
+              <AdminProtectedRoute>
+                <DiseaseManagement />
+              </AdminProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin-detections"
+            element={
+              <AdminProtectedRoute>
+                <AdminDetections />
+              </AdminProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin-settings"
+            element={
+              <AdminProtectedRoute>
+                <Settings />
+              </AdminProtectedRoute>
+            }
+          />
+
+          {/* Unknown Route */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </LanguageProvider>
   );
 }
 

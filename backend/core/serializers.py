@@ -11,7 +11,10 @@ from .models import (
 )
 
 
+# =====================================
 # User Registration Serializer
+# =====================================
+
 class RegisterSerializer(serializers.ModelSerializer):
 
     password = serializers.CharField(
@@ -44,26 +47,40 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 
+# =====================================
 # User Profile Serializer
+# =====================================
+
 class ProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
+
         fields = [
             'user_id',
             'full_name',
             'email',
             'phone',
+            'role',
             'preferred_language'
         ]
 
-        read_only_fields = ['user_id', 'email']
+        read_only_fields = [
+            'user_id',
+            'email',
+            'role'
+        ]
 
 
+# =====================================
 # Change Password Serializer
+# =====================================
+
 class ChangePasswordSerializer(serializers.Serializer):
 
-    old_password = serializers.CharField(write_only=True)
+    old_password = serializers.CharField(
+        write_only=True
+    )
 
     new_password = serializers.CharField(
         write_only=True,
@@ -85,17 +102,24 @@ class ChangePasswordSerializer(serializers.Serializer):
 
         user = self.context['request'].user
 
-        user.set_password(self.validated_data['new_password'])
+        user.set_password(
+            self.validated_data['new_password']
+        )
+
         user.save()
 
         return user
 
 
+# =====================================
 # Crop Serializer
+# =====================================
+
 class CropSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Crop
+
         fields = [
             'crop_id',
             'name_en',
@@ -104,11 +128,15 @@ class CropSerializer(serializers.ModelSerializer):
         ]
 
 
+# =====================================
 # Disease Serializer
+# =====================================
+
 class DiseaseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Disease
+
         fields = [
             'disease_id',
             'crop',
@@ -120,11 +148,15 @@ class DiseaseSerializer(serializers.ModelSerializer):
         ]
 
 
+# =====================================
 # Knowledge Source Serializer
+# =====================================
+
 class KnowledgeSourceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = KnowledgeSource
+
         fields = [
             'source_id',
             'title',
@@ -134,11 +166,15 @@ class KnowledgeSourceSerializer(serializers.ModelSerializer):
         ]
 
 
+# =====================================
 # Disease Guidance Serializer
+# =====================================
+
 class DiseaseGuidanceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = DiseaseGuidance
+
         fields = [
             'guidance_id',
             'disease',
@@ -155,7 +191,10 @@ class DiseaseGuidanceSerializer(serializers.ModelSerializer):
         ]
 
 
-# Detection Serializer (Display Detection History)
+# =====================================
+# Detection Serializer
+# =====================================
+
 class DetectionSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -185,7 +224,10 @@ class DetectionSerializer(serializers.ModelSerializer):
         ]
 
 
+# =====================================
 # Detection Image Upload Serializer
+# =====================================
+
 class DetectionUploadSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -204,7 +246,11 @@ class DetectionUploadSerializer(serializers.ModelSerializer):
 
     def validate_image_path(self, value):
 
-        allowed_extensions = ['jpg', 'jpeg', 'png']
+        allowed_extensions = [
+            'jpg',
+            'jpeg',
+            'png'
+        ]
 
         extension = value.name.split('.')[-1].lower()
 

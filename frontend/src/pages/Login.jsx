@@ -1,3 +1,4 @@
+ 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Leaf } from "lucide-react";
@@ -30,12 +31,40 @@ function Login() {
         throw new Error("Backend did not return valid JWT tokens.");
       }
 
+      // Save JWT tokens
       localStorage.setItem("access", access);
       localStorage.setItem("refresh", refresh);
 
+      // Get user role
+      let role = response.data.user?.role;
+
+      // If login response does not contain user role,
+      // fetch the authenticated user's profile.
+      if (!role) {
+        const profileResponse = await api.get("profile/", {
+          headers: {
+            Authorization: `Bearer ${access}`,
+          },
+        });
+
+        role = profileResponse.data.role;
+      }
+
+      if (!role) {
+        throw new Error("User role not found in backend response.");
+      }
+
+      // Save user role
+      localStorage.setItem("role", role);
+
       alert("Login successful!");
 
-      navigate("/dashboard");
+      // Redirect according to role
+      if (role === "admin") {
+        navigate("/admin-dashboard");
+      } else {
+        navigate("/dashboard");
+      }
 
     } catch (err) {
       const data = err.response?.data;

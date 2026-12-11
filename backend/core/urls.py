@@ -1,4 +1,4 @@
- 
+
 from django.urls import path
 
 from .views import (
@@ -11,6 +11,8 @@ from .views import (
     DetectionUploadView,
     DetectionHistoryView,
     LogoutView,
+
+    # Admin APIs
     AdminDashboardView,
     AdminUserListView,
     AdminCropListCreateView,
@@ -22,7 +24,7 @@ from .views import (
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
-    TokenRefreshView
+    TokenRefreshView,
 )
 
 
@@ -45,27 +47,67 @@ urlpatterns = [
     path('diseases/', DiseaseListView.as_view(), name='disease_list'),
 
     # Disease Guidance API
-    path('disease-guidance/', DiseaseGuidanceListView.as_view(), name='disease_guidance'),
+    path(
+        'disease-guidance/',
+        DiseaseGuidanceListView.as_view(),
+        name='disease_guidance'
+    ),
 
     # Farmer Detection APIs
-    path('detection/upload/', DetectionUploadView.as_view(), name='detection_upload'),
-    path('detection/history/', DetectionHistoryView.as_view(), name='detection_history'),
+    path(
+        'detection/upload/',
+        DetectionUploadView.as_view(),
+        name='detection_upload'
+    ),
+    path(
+        'detection/history/',
+        DetectionHistoryView.as_view(),
+        name='detection_history'
+    ),
 
     # Admin Dashboard API
-    path('admin/dashboard/', AdminDashboardView.as_view(), name='admin_dashboard'),
+    path(
+        'admin/dashboard/',
+        AdminDashboardView.as_view(),
+        name='admin_dashboard'
+    ),
 
     # Admin User Management API
-    path('admin/users/', AdminUserListView.as_view(), name='admin_user_list'),
+    path(
+        'admin/users/',
+        AdminUserListView.as_view(),
+        name='admin_user_list'
+    ),
 
-    # Admin Crop Management API
-    path('admin/crops/', AdminCropListCreateView.as_view(), name='admin_crop_list'),
-    path('admin/crops/<int:pk>/', AdminCropDetailView.as_view(), name='admin_crop_detail'),
+    # Admin Crop Management APIs
+    path(
+        'admin/crops/',
+        AdminCropListCreateView.as_view(),
+        name='admin_crop_list'
+    ),
+    path(
+        'admin/crops/<int:pk>/',
+        AdminCropDetailView.as_view(),
+        name='admin_crop_detail'
+    ),
 
-    # Admin Disease Management API
-    path('admin/diseases/', AdminDiseaseListCreateView.as_view(), name='admin_disease_list'),
-    path('admin/diseases/<int:pk>/', AdminDiseaseDetailView.as_view(), name='admin_disease_detail'),
+    # Admin Disease Management APIs
+    path(
+        'admin/diseases/',
+        AdminDiseaseListCreateView.as_view(),
+        name='admin_disease_list'
+    ),
+    path(
+        'admin/diseases/<int:pk>/',
+        AdminDiseaseDetailView.as_view(),
+        name='admin_disease_detail'
+    ),
 
     # Admin Detection Records API
-    path('admin/detections/', AdminDetectionListView.as_view(), name='admin_detection_list'),
+    path(
+        'admin/detections/',
+        AdminDetectionListView.as_view(),
+        name='admin_detection_list'
+    ),
 
 ]

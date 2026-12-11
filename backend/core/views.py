@@ -1,16 +1,13 @@
- 
-from rest_framework_simplejwt.tokens import RefreshToken
 
 from rest_framework import status, generics
-
 from rest_framework.permissions import (
     AllowAny,
     IsAuthenticated,
     IsAdminUser
 )
-
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import (
     User,
@@ -37,7 +34,6 @@ from .serializers import (
 # =====================================
 
 class RegisterView(generics.CreateAPIView):
-
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
@@ -48,7 +44,6 @@ class RegisterView(generics.CreateAPIView):
 # =====================================
 
 class ProfileView(generics.RetrieveUpdateAPIView):
-
     serializer_class = ProfileSerializer
     permission_classes = [IsAuthenticated]
 
@@ -61,19 +56,17 @@ class ProfileView(generics.RetrieveUpdateAPIView):
 # =====================================
 
 class ChangePasswordView(generics.GenericAPIView):
-
     serializer_class = ChangePasswordSerializer
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
         return Response({
             "message": "Password changed successfully."
-        })
+        }, status=status.HTTP_200_OK)
 
 
 # =====================================
@@ -81,7 +74,6 @@ class ChangePasswordView(generics.GenericAPIView):
 # =====================================
 
 class CropListView(generics.ListAPIView):
-
     queryset = Crop.objects.filter(is_active=True)
     serializer_class = CropSerializer
     permission_classes = [AllowAny]
@@ -92,12 +84,10 @@ class CropListView(generics.ListAPIView):
 # =====================================
 
 class DiseaseListView(generics.ListAPIView):
-
     serializer_class = DiseaseSerializer
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-
         queryset = Disease.objects.filter(is_active=True)
 
         crop_id = self.request.query_params.get('crop')
@@ -113,12 +103,10 @@ class DiseaseListView(generics.ListAPIView):
 # =====================================
 
 class DiseaseGuidanceListView(generics.ListAPIView):
-
     serializer_class = DiseaseGuidanceSerializer
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-
         queryset = DiseaseGuidance.objects.filter(
             is_verified=True,
             disease__is_active=True
@@ -141,7 +129,6 @@ class DiseaseGuidanceListView(generics.ListAPIView):
 # =====================================
 
 class DetectionUploadView(generics.CreateAPIView):
-
     serializer_class = DetectionUploadSerializer
     permission_classes = [IsAuthenticated]
 
@@ -151,7 +138,6 @@ class DetectionUploadView(generics.CreateAPIView):
     ]
 
     def perform_create(self, serializer):
-
         serializer.save(
             user=self.request.user,
             confidence_score=0,
@@ -166,12 +152,10 @@ class DetectionUploadView(generics.CreateAPIView):
 # =====================================
 
 class DetectionHistoryView(generics.ListAPIView):
-
     serializer_class = DetectionSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-
         return Detection.objects.filter(
             user=self.request.user
         ).order_by('-detected_at')
@@ -182,11 +166,9 @@ class DetectionHistoryView(generics.ListAPIView):
 # =====================================
 
 class LogoutView(generics.GenericAPIView):
-
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-
         refresh_token = request.data.get("refresh")
 
         if not refresh_token:
@@ -196,7 +178,6 @@ class LogoutView(generics.GenericAPIView):
             )
 
         try:
-
             token = RefreshToken(refresh_token)
             token.blacklist()
 
@@ -206,7 +187,6 @@ class LogoutView(generics.GenericAPIView):
             )
 
         except Exception:
-
             return Response(
                 {"error": "Invalid or expired refresh token."},
                 status=status.HTTP_400_BAD_REQUEST
@@ -218,17 +198,15 @@ class LogoutView(generics.GenericAPIView):
 # =====================================
 
 class AdminDashboardView(generics.GenericAPIView):
-
     permission_classes = [IsAdminUser]
 
     def get(self, request):
 
         recent_detections = Detection.objects.order_by(
             '-detected_at'
-        )[:5]
+        )[:10]
 
         return Response({
-
             "total_users": User.objects.count(),
 
             "total_farmers": User.objects.filter(
@@ -258,12 +236,10 @@ class AdminDashboardView(generics.GenericAPIView):
 # =====================================
 
 class AdminUserListView(generics.ListAPIView):
-
     serializer_class = ProfileSerializer
     permission_classes = [IsAdminUser]
 
     def get_queryset(self):
-
         queryset = User.objects.all().order_by('user_id')
 
         role = self.request.query_params.get('role')
@@ -279,7 +255,6 @@ class AdminUserListView(generics.ListAPIView):
 # =====================================
 
 class AdminCropListCreateView(generics.ListCreateAPIView):
-
     queryset = Crop.objects.all().order_by('crop_id')
     serializer_class = CropSerializer
     permission_classes = [IsAdminUser]
@@ -290,35 +265,34 @@ class AdminCropListCreateView(generics.ListCreateAPIView):
 # =====================================
 
 class AdminCropDetailView(generics.RetrieveUpdateDestroyAPIView):
-
     queryset = Crop.objects.all()
     serializer_class = CropSerializer
     permission_classes = [IsAdminUser]
+
+
 # =====================================
 # Admin Disease Management API
 # =====================================
 
 class AdminDiseaseListCreateView(generics.ListCreateAPIView):
-
     queryset = Disease.objects.all().order_by('disease_id')
     serializer_class = DiseaseSerializer
     permission_classes = [IsAdminUser]
 
 
 class AdminDiseaseDetailView(generics.RetrieveUpdateDestroyAPIView):
-
     queryset = Disease.objects.all()
     serializer_class = DiseaseSerializer
     permission_classes = [IsAdminUser]
-    # =====================================
+
+
+# =====================================
 # Admin Detection Records API
 # =====================================
 
 class AdminDetectionListView(generics.ListAPIView):
-
     serializer_class = DetectionSerializer
     permission_classes = [IsAdminUser]
 
     def get_queryset(self):
-
         return Detection.objects.all().order_by('-detected_at')

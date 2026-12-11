@@ -1,4 +1,4 @@
- 
+
 from django.urls import path
 
 from .views import (
@@ -11,12 +11,20 @@ from .views import (
     DetectionUploadView,
     DetectionHistoryView,
     LogoutView,
-    AdminDashboardView
+
+    # Admin APIs
+    AdminDashboardView,
+    AdminUserListView,
+    AdminCropListCreateView,
+    AdminCropDetailView,
+    AdminDiseaseListCreateView,
+    AdminDiseaseDetailView,
+    AdminDetectionListView,
 )
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
-    TokenRefreshView
+    TokenRefreshView,
 )
 
 
@@ -30,13 +38,9 @@ urlpatterns = [
 
     # User APIs
     path('profile/', ProfileView.as_view(), name='profile'),
-    path(
-        'change-password/',
-        ChangePasswordView.as_view(),
-        name='change_password'
-    ),
+    path('change-password/', ChangePasswordView.as_view(), name='change_password'),
 
-    # Crop API
+    # Farmer Crop API
     path('crops/', CropListView.as_view(), name='crop_list'),
 
     # Disease API
@@ -49,14 +53,12 @@ urlpatterns = [
         name='disease_guidance'
     ),
 
-    # Detection Upload API
+    # Farmer Detection APIs
     path(
         'detection/upload/',
         DetectionUploadView.as_view(),
         name='detection_upload'
     ),
-
-    # Detection History API
     path(
         'detection/history/',
         DetectionHistoryView.as_view(),
@@ -68,6 +70,44 @@ urlpatterns = [
         'admin/dashboard/',
         AdminDashboardView.as_view(),
         name='admin_dashboard'
+    ),
+
+    # Admin User Management API
+    path(
+        'admin/users/',
+        AdminUserListView.as_view(),
+        name='admin_user_list'
+    ),
+
+    # Admin Crop Management APIs
+    path(
+        'admin/crops/',
+        AdminCropListCreateView.as_view(),
+        name='admin_crop_list'
+    ),
+    path(
+        'admin/crops/<int:pk>/',
+        AdminCropDetailView.as_view(),
+        name='admin_crop_detail'
+    ),
+
+    # Admin Disease Management APIs
+    path(
+        'admin/diseases/',
+        AdminDiseaseListCreateView.as_view(),
+        name='admin_disease_list'
+    ),
+    path(
+        'admin/diseases/<int:pk>/',
+        AdminDiseaseDetailView.as_view(),
+        name='admin_disease_detail'
+    ),
+
+    # Admin Detection Records API
+    path(
+        'admin/detections/',
+        AdminDetectionListView.as_view(),
+        name='admin_detection_list'
     ),
 
 ]

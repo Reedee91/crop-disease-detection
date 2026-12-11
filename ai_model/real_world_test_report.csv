@@ -1,0 +1,14 @@
+image,crop,predicted_disease,leaf_confidence,disease_confidence,status,message
+blurry_leaf.jpg,,,,,rejected,Image is too blurry
+dark_leaf.jpg,,,,,rejected,Image is too dark
+diseased_potato.jpg,,,0.1,,rejected,Please upload a clear leaf image
+diseased_rice.jpg,Rice,Rice Sheath Blight,100.0,89.41,detected,
+diseased_tomato.jpg,,,0.0,,rejected,Please upload a clear leaf image
+flower.jpg,,,0.25,,rejected,Please upload a clear leaf image
+healthy_potato.jpg,Tomato,Tomato Late Blight,99.5,71.29,uncertain,
+healthy_rice.jpg,Rice,Rice Healthy Rice Leaf,100.0,97.33,healthy,
+healthy_tomato.jpg,,,0.01,,rejected,Please upload a clear leaf image
+Human.jpg,,,0.0,,rejected,Please upload a clear leaf image
+low_resolution_128.jpeg,,,,,rejected,Image resolution is too low
+low_resolution_leaf.jpeg,Potato,Potato Healthy,100.0,98.82,healthy,
+mango_leaf.jpg,Tomato,Tomato Early Blight,88.44,63.49,uncertain,

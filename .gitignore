@@ -17,3 +17,11 @@ media/
 # IDE files
 .vscode/
 .idea/
+
+
+ai_model/dataset/
+ai_model/real_world_tests/
+ai_model/models/*.keras
+ai_model/models/*.h5
+ai_model/test_leaf.jpg
+ai_model/test_non_leaf.jpg

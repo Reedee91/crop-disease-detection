@@ -46,10 +46,9 @@ function Upload() {
       console.log("Upload Response:", response.data);
 
       // Uploaded image URL
-      const uploadedImageUrl =
-        response.data.image_path ||
-        URL.createObjectURL(image);
-
+      const uploadedImageUrl = response.data.image_path
+  ? `http://127.0.0.1:8000${response.data.image_path}`
+  : URL.createObjectURL(image);
       // Navigate to Result Page
       navigate("/result", {
         state: {

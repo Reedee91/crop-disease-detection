@@ -1,3 +1,7 @@
+ 
+from django.db import transaction
+from django.utils import timezone
+from .ai_service import run_prediction
 
 from rest_framework import status, generics
 from rest_framework.permissions import (
@@ -102,32 +106,87 @@ class DiseaseListView(generics.ListAPIView):
 # Disease Guidance API
 # =====================================
 
+ 
 class DiseaseGuidanceListView(generics.ListAPIView):
     serializer_class = DiseaseGuidanceSerializer
     permission_classes = [AllowAny]
 
     def get_queryset(self):
         queryset = DiseaseGuidance.objects.filter(
-            is_verified=True,
             disease__is_active=True
+        ).select_related(
+            'disease',
+            'source'
         )
 
         disease_id = self.request.query_params.get('disease')
         language = self.request.query_params.get('language')
 
+        # Filter by disease
         if disease_id:
             queryset = queryset.filter(disease_id=disease_id)
 
+        # Filter by language
         if language:
             queryset = queryset.filter(language=language)
 
-        return queryset
+        # Only admin users can request unverified guidance
+        include_unverified = (
+            self.request.query_params.get('include_unverified') == 'true'
+        )
 
+        user = self.request.user
 
+        if not (
+            include_unverified
+            and user.is_authenticated
+            and user.role == 'admin'
+        ):
+            queryset = queryset.filter(is_verified=True)
+
+        return queryset.order_by('language')
+  # =====================================
+# Admin Disease Guidance Verification API
+# =====================================
+
+class AdminDiseaseGuidanceVerifyView(generics.UpdateAPIView):
+
+    queryset = DiseaseGuidance.objects.all()
+    serializer_class = DiseaseGuidanceSerializer
+    permission_classes = [IsAdminUser]
+
+    http_method_names = ['patch']
+
+    def patch(self, request, *args, **kwargs):
+
+        guidance = self.get_object()
+
+        if guidance.is_verified:
+            return Response({
+                "message": "This guidance is already verified."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        review_note = request.data.get(
+            "review_note",
+            "Reviewed and approved by admin."
+        )
+
+        guidance.is_verified = True
+        guidance.verified_by = request.user
+        guidance.verified_at = timezone.now()
+        guidance.review_note = review_note
+
+        guidance.save()
+
+        return Response({
+            "message": "Disease guidance verified successfully.",
+            "guidance": DiseaseGuidanceSerializer(guidance).data
+        }, status=status.HTTP_200_OK)
 # =====================================
 # Detection Image Upload API
 # =====================================
 
+ 
 class DetectionUploadView(generics.CreateAPIView):
     serializer_class = DetectionUploadSerializer
     permission_classes = [IsAuthenticated]
@@ -137,14 +196,92 @@ class DetectionUploadView(generics.CreateAPIView):
         FormParser
     ]
 
-    def perform_create(self, serializer):
-        serializer.save(
-            user=self.request.user,
-            confidence_score=0,
-            threshold_used=0,
-            status='uncertain',
-            model_version='pending'
-        )
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            with transaction.atomic():
+                detection = serializer.save(
+                    user=request.user,
+                    confidence_score=0,
+                    threshold_used=0.75,
+                    status='uncertain',
+                    model_version='pending'
+                )
+
+                prediction = run_prediction(
+                    detection.image_path.path
+                )
+
+                prediction_status = prediction.get("status")
+
+                if prediction_status == "error":
+                    raise RuntimeError(
+                        prediction.get("message", "AI prediction failed.")
+                    )
+
+                class_label = prediction.get("class_label")
+                disease = None
+
+                if class_label:
+                    disease = Disease.objects.filter(
+                        model_class_label=class_label,
+                        is_active=True
+                    ).first()
+
+                if prediction_status in [
+                    "detected",
+                    "healthy",
+                    "uncertain"
+                ] and class_label and disease is None:
+                    raise RuntimeError(
+                        f"Disease mapping not found for {class_label}"
+                    )
+
+                detection.predicted_disease = disease
+                detection.confidence_score = round(
+                    float(prediction.get("confidence_percentage", 0)),
+                    2
+                )
+                detection.threshold_used = 0.75
+                detection.status = prediction_status
+                detection.model_version = prediction.get(
+                    "model_version", "unknown"
+                )
+
+                detection.save()
+
+                return Response({
+                    **DetectionSerializer(detection).data,
+
+                    "predicted_disease": (
+                        prediction.get("predicted_disease")
+                        if prediction_status in ["detected", "healthy"]
+                        else None
+                    ),
+
+                    # Added for frontend guidance API
+                    "predicted_disease_id": (
+                        disease.disease_id if disease else None
+                    ),
+
+                    "confidence": prediction.get(
+                        "confidence_percentage"
+                    ),
+
+                    "description": "Disease information pending.",
+                    "treatment": "Verified treatment information unavailable.",
+                    "prevention": "Verified treatment information unavailable.",
+
+                    "message": prediction.get("message", "")
+
+                }, status=status.HTTP_201_CREATED)
+
+        except Exception as error:
+            return Response({
+                "error": str(error)
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 # =====================================

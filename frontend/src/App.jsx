@@ -1,4 +1,4 @@
- 
+
 import {
   BrowserRouter,
   Routes,
@@ -22,12 +22,16 @@ import CropManagement from "./pages/CropManagement";
 import DiseaseManagement from "./pages/DiseaseManagement";
 import AdminDetections from "./pages/AdminDetections";
 import Settings from "./pages/Settings";
+import DiseaseGuidanceManagement from "./pages/DiseaseGuidanceManagement";
 
 import { LanguageProvider } from "./LanguageContext";
 
 import "./App.css";
 
+// =====================================
 // Protected Route
+// =====================================
+
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("access");
 
@@ -38,7 +42,10 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+// =====================================
 // Admin Protected Route
+// =====================================
+
 function AdminProtectedRoute({ children }) {
   const token = localStorage.getItem("access");
   const role = localStorage.getItem("role");
@@ -54,17 +61,29 @@ function AdminProtectedRoute({ children }) {
   return children;
 }
 
+// =====================================
+// Main App
+// =====================================
+
 function App() {
   return (
     <LanguageProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public Routes */}
+
+          {/* =====================================
+              Public Routes
+          ===================================== */}
+
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
-          {/* Farmer / Expert Protected Routes */}
+
+          {/* =====================================
+              Farmer / Expert Protected Routes
+          ===================================== */}
+
           <Route
             path="/dashboard"
             element={
@@ -110,7 +129,11 @@ function App() {
             }
           />
 
-          {/* Admin Protected Routes */}
+
+          {/* =====================================
+              Admin Protected Routes
+          ===================================== */}
+
           <Route
             path="/admin-dashboard"
             element={
@@ -157,6 +180,15 @@ function App() {
           />
 
           <Route
+            path="/admin-guidance"
+            element={
+              <AdminProtectedRoute>
+                <DiseaseGuidanceManagement />
+              </AdminProtectedRoute>
+            }
+          />
+
+          <Route
             path="/admin-settings"
             element={
               <AdminProtectedRoute>
@@ -165,8 +197,16 @@ function App() {
             }
           />
 
-          {/* Unknown Route */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+
+          {/* =====================================
+              Unknown Route
+          ===================================== */}
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+
         </Routes>
       </BrowserRouter>
     </LanguageProvider>

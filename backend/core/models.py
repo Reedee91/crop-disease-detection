@@ -223,9 +223,12 @@ class DiseaseGuidance(models.Model):
 class Detection(models.Model):
 
     STATUS_CHOICES = [
-        ('confident', 'Confident'),
-        ('uncertain', 'Uncertain'),
-    ]
+    ('confident', 'Confident'),  # Legacy records
+    ('detected', 'Disease Detected'),
+    ('healthy', 'Healthy'),
+    ('uncertain', 'Uncertain'),
+    ('rejected', 'Rejected'),
+]
 
     detection_id = models.AutoField(primary_key=True)
 

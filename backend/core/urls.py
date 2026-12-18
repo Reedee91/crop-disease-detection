@@ -1,4 +1,4 @@
-
+ 
 from django.urls import path
 
 from .views import (
@@ -8,6 +8,7 @@ from .views import (
     CropListView,
     DiseaseListView,
     DiseaseGuidanceListView,
+    AdminDiseaseGuidanceVerifyView,
     DetectionUploadView,
     DetectionHistoryView,
     LogoutView,
@@ -51,6 +52,13 @@ urlpatterns = [
         'disease-guidance/',
         DiseaseGuidanceListView.as_view(),
         name='disease_guidance'
+    ),
+
+    # Admin Disease Guidance Verification API
+    path(
+        'admin/disease-guidance/<int:pk>/verify/',
+        AdminDiseaseGuidanceVerifyView.as_view(),
+        name='admin_disease_guidance_verify'
     ),
 
     # Farmer Detection APIs

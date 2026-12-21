@@ -44,6 +44,63 @@ const getImageUrl = (imagePath) => {
   return `${BACKEND_URL}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
 };
 
+// Resolve a disease name when the API returns only a numeric disease ID.
+const getDiseaseDisplayName = (item, diseases, isBn, fallback) => {
+  const predicted = item.predicted_disease;
+
+  if (predicted && typeof predicted === "object") {
+    const directName = isBn
+      ? predicted.name_bn || predicted.disease_name_bn
+      : predicted.name_en || predicted.disease_name_en;
+
+    const anyName =
+      directName ||
+      predicted.name ||
+      predicted.disease_name;
+
+    if (anyName) return anyName;
+  }
+
+  const diseaseId =
+    predicted && typeof predicted === "object"
+      ? predicted.disease_id ?? predicted.id ?? predicted.pk
+      : predicted ?? item.predicted_disease_id;
+
+  if (
+    diseaseId !== null &&
+    diseaseId !== undefined &&
+    String(diseaseId).trim() !== "" &&
+    /^\d+$/.test(String(diseaseId))
+  ) {
+    const matchedDisease = diseases.find(
+      (disease) =>
+        String(disease.disease_id ?? disease.id ?? disease.pk) ===
+        String(diseaseId)
+    );
+
+    if (matchedDisease) {
+      const name = isBn
+        ? matchedDisease.name_bn || matchedDisease.disease_name_bn
+        : matchedDisease.name_en || matchedDisease.disease_name_en;
+
+      return (
+        name ||
+        matchedDisease.name ||
+        matchedDisease.disease_name ||
+        `Disease ID ${diseaseId}`
+      );
+    }
+
+    return `Disease ID ${diseaseId}`;
+  }
+
+  if (typeof predicted === "string" && predicted.trim()) {
+    return predicted;
+  }
+
+  return fallback;
+};
+
 function AdminDetections() {
   const navigate = useNavigate();
   const { language, setLanguage } = useLanguage();
@@ -66,6 +123,8 @@ function AdminDetections() {
       monitor: "Monitor all crop disease detection activities.",
       total: "Total Detections",
       completed: "Completed",
+      detected: "Disease Detected",
+      healthy: "Healthy",
       uncertain: "Uncertain",
       uploaded: "Uploaded Images",
       allRecords: "All Detection Records",
@@ -73,7 +132,7 @@ function AdminDetections() {
       refresh: "Refresh",
       search: "Search ID, farmer, disease or status...",
       allStatus: "All Status",
-      failed: "Failed",
+      failed: "Rejected / Failed",
       loading: "Loading detection records...",
       noRecords: "No detection records found.",
       id: "ID",
@@ -119,6 +178,8 @@ function AdminDetections() {
       monitor: "ফসলের রোগ শনাক্তকরণের কার্যক্রম পর্যবেক্ষণ করুন।",
       total: "মোট শনাক্তকরণ",
       completed: "সম্পন্ন",
+      detected: "রোগ শনাক্ত হয়েছে",
+      healthy: "সুস্থ",
       uncertain: "অনিশ্চিত",
       uploaded: "আপলোড করা ছবি",
       allRecords: "সকল শনাক্তকরণ রেকর্ড",
@@ -126,7 +187,7 @@ function AdminDetections() {
       refresh: "রিফ্রেশ",
       search: "আইডি, কৃষক, রোগ অথবা স্ট্যাটাস দিয়ে খুঁজুন...",
       allStatus: "সকল স্ট্যাটাস",
-      failed: "ব্যর্থ",
+      failed: "প্রত্যাখ্যাত / ব্যর্থ",
       loading: "শনাক্তকরণের রেকর্ড লোড হচ্ছে...",
       noRecords: "কোনো শনাক্তকরণের রেকর্ড পাওয়া যায়নি।",
       id: "আইডি",
@@ -161,6 +222,7 @@ function AdminDetections() {
   const t = (key) => translations[language]?.[key] || key;
 
   const [detections, setDetections] = useState([]);
+  const [diseases, setDiseases] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -181,9 +243,27 @@ function AdminDetections() {
 
       const records = Array.isArray(response.data)
         ? response.data
-        : response.data.results || [];
+        : response.data?.results || [];
 
       setDetections(records);
+
+      // The admin detection endpoint may return predicted_disease as an ID.
+      // Fetch disease names separately so the table can display readable names.
+      try {
+        const diseaseResponse = await api.get(
+          "diseases/",
+          getHeaders()
+        );
+
+        const diseaseRecords = Array.isArray(diseaseResponse.data)
+          ? diseaseResponse.data
+          : diseaseResponse.data?.results || [];
+
+        setDiseases(diseaseRecords);
+      } catch (diseaseError) {
+        console.warn("Disease list loading error:", diseaseError);
+        setDiseases([]);
+      }
     } catch (err) {
       console.error("Detection loading error:", err);
 
@@ -208,10 +288,12 @@ function AdminDetections() {
   // Search and status filtering
   const filteredDetections = useMemo(() => {
     return detections.filter((item) => {
-      const disease =
-        typeof item.predicted_disease === "object"
-          ? item.predicted_disease?.name || ""
-          : item.predicted_disease || "";
+      const disease = getDiseaseDisplayName(
+        item,
+        diseases,
+        isBn,
+        t("notPredicted")
+      );
 
       const user =
         typeof item.user === "object"
@@ -234,19 +316,33 @@ function AdminDetections() {
           .toLowerCase()
           .includes(searchText);
 
+      const normalizedStatus = String(
+        item.status || ""
+      ).toLowerCase();
+
       const matchesStatus =
         statusFilter === "all" ||
-        String(item.status || "").toLowerCase() === statusFilter;
+        (statusFilter === "completed" &&
+          ["detected", "healthy", "confident", "completed"].includes(
+            normalizedStatus
+          )) ||
+        (statusFilter === "failed" &&
+          ["rejected", "failed"].includes(normalizedStatus)) ||
+        (statusFilter !== "completed" &&
+          statusFilter !== "failed" &&
+          normalizedStatus === statusFilter);
 
       return matchesSearch && matchesStatus;
     });
-  }, [detections, search, statusFilter]);
+  }, [detections, diseases, search, statusFilter, isBn, language]);
 
   // Dashboard statistics
   const totalDetections = detections.length;
 
-  const completedDetections = detections.filter(
-    (item) => String(item.status).toLowerCase() === "completed"
+  const completedDetections = detections.filter((item) =>
+    ["detected", "healthy", "confident", "completed"].includes(
+      String(item.status || "").toLowerCase()
+    )
   ).length;
 
   const uncertainDetections = detections.filter(
@@ -261,22 +357,14 @@ function AdminDetections() {
     navigate("/login");
   };
 
-  // Disease name
-  const getDiseaseName = (item) => {
-    if (!item.predicted_disease) {
-      return t("notPredicted");
-    }
-
-    if (typeof item.predicted_disease === "object") {
-      return (
-        item.predicted_disease.name ||
-        item.predicted_disease.disease_name ||
-        t("notPredicted")
-      );
-    }
-
-    return item.predicted_disease;
-  };
+  // Disease name (supports numeric IDs and nested disease objects)
+  const getDiseaseName = (item) =>
+    getDiseaseDisplayName(
+      item,
+      diseases,
+      isBn,
+      t("notPredicted")
+    );
 
   // Farmer ID
   const getUserId = (item) => {
@@ -295,22 +383,26 @@ function AdminDetections() {
     return item.user;
   };
 
-  // Status translation
+  // Status translation based on Detection model status choices.
   const getStatusLabel = (status) => {
     const value = String(status || "pending").toLowerCase();
 
+    if (["detected", "confident"].includes(value)) return t("detected");
+    if (value === "healthy") return t("healthy");
     if (value === "completed") return t("completed");
     if (value === "uncertain") return t("uncertain");
-    if (value === "failed") return t("failed");
+    if (["rejected", "failed"].includes(value)) return t("failed");
 
     return t("pending");
   };
 
-  // Status colors
+  // Status colors based on actual model choices.
   const getStatusStyle = (status) => {
     const value = String(status || "").toLowerCase();
 
-    if (value === "completed") {
+    if (
+      ["detected", "healthy", "confident", "completed"].includes(value)
+    ) {
       return {
         background: "#dcfce7",
         color: "#15803d",
@@ -324,7 +416,7 @@ function AdminDetections() {
       };
     }
 
-    if (value === "failed") {
+    if (["rejected", "failed"].includes(value)) {
       return {
         background: "#fee2e2",
         color: "#b91c1c",

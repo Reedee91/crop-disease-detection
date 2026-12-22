@@ -23,6 +23,11 @@ from .views import (
     AdminDetectionListView,
 )
 
+from .password_reset_views import (
+    ForgotPasswordAPIView,
+    ResetPasswordAPIView,
+)
+
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -36,6 +41,18 @@ urlpatterns = [
     path('login/', TokenObtainPairView.as_view(), name='login'),
     path('logout/', LogoutView.as_view(), name='logout'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+
+    # Forgot Password APIs
+    path(
+        'forgot-password/',
+        ForgotPasswordAPIView.as_view(),
+        name='forgot_password'
+    ),
+    path(
+        'reset-password/<uidb64>/<token>/',
+        ResetPasswordAPIView.as_view(),
+        name='reset_password'
+    ),
 
     # User APIs
     path('profile/', ProfileView.as_view(), name='profile'),

@@ -31,15 +31,11 @@ function Login() {
         throw new Error("Backend did not return valid JWT tokens.");
       }
 
-      // Save JWT tokens
       localStorage.setItem("access", access);
       localStorage.setItem("refresh", refresh);
 
-      // Get user role
       let role = response.data.user?.role;
 
-      // If login response does not contain user role,
-      // fetch the authenticated user's profile.
       if (!role) {
         const profileResponse = await api.get("profile/", {
           headers: {
@@ -54,12 +50,10 @@ function Login() {
         throw new Error("User role not found in backend response.");
       }
 
-      // Save user role
       localStorage.setItem("role", role);
 
       alert("Login successful!");
 
-      // Redirect according to role
       if (role === "admin") {
         navigate("/admin-dashboard");
       } else {
@@ -115,6 +109,27 @@ function Login() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+
+          {/* Forgot Password Link */}
+          <div
+            style={{
+              textAlign: "right",
+              marginTop: "8px",
+              marginBottom: "15px",
+            }}
+          >
+            <Link
+              to="/forgot-password"
+              style={{
+                color: "#16834b",
+                fontSize: "14px",
+                fontWeight: "600",
+                textDecoration: "none",
+              }}
+            >
+              Forgot Password?
+            </Link>
+          </div>
 
           {error && (
             <p style={{ color: "red" }}>

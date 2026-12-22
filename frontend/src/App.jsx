@@ -25,6 +25,8 @@ import Settings from "./pages/Settings";
 import DiseaseGuidanceManagement from "./pages/DiseaseGuidanceManagement";
 
 import { LanguageProvider } from "./LanguageContext";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 import "./App.css";
 
@@ -78,6 +80,15 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route
+  path="/forgot-password"
+  element={<ForgotPassword />}
+/>
+
+<Route
+  path="/reset-password/:uidb64/:token"
+  element={<ResetPassword />}
+/>
 
 
           {/* =====================================

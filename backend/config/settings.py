@@ -244,3 +244,13 @@ CORS_ALLOW_ALL_ORIGINS = True
 # ==========================================
 
 DEFAULT_CHARSET = "utf-8"
+# =====================================
+# Password Reset Email Configuration
+# =====================================
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+DEFAULT_FROM_EMAIL = "CropCare AI <noreply@cropcare.ai>"
+
+PASSWORD_RESET_TIMEOUT = 3600
+FRONTEND_URL = "http://localhost:5173"

@@ -30,9 +30,42 @@ function AdminDashboard() {
 
   const { language, setLanguage } = useLanguage();
 
+  // =====================================
+  // Responsive State
+  // =====================================
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const [isMobile, setIsMobile] = useState(
+    () => window.innerWidth <= 768
+  );
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth <= 768;
+
+      setIsMobile(mobile);
+
+      if (!mobile) {
+        setSidebarOpen(false);
+      }
+    };
+
+    handleResize();
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  // =====================================
+  // Language Translation
+  // =====================================
 
   const translations = {
     en: {
@@ -121,7 +154,8 @@ function AdminDashboard() {
       manageDiseases: "রোগ পরিচালনা",
       viewDetections: "শনাক্তকরণ দেখুন",
       recentRecords: "সাম্প্রতিক শনাক্তকরণ রেকর্ড",
-      latestActivities: "সাম্প্রতিক ফসলের রোগ শনাক্তকরণ কার্যক্রম",
+      latestActivities:
+        "সাম্প্রতিক ফসলের রোগ শনাক্তকরণ কার্যক্রম",
       viewAll: "সব দেখুন",
       detectionId: "শনাক্তকরণ আইডি",
       user: "ব্যবহারকারী",
@@ -141,6 +175,10 @@ function AdminDashboard() {
 
   const t = (key) => translations[language]?.[key] || key;
 
+  // =====================================
+  // Dashboard Data
+  // =====================================
+
   const [dashboardData, setDashboardData] = useState({
     total_users: 0,
     total_farmers: 0,
@@ -159,6 +197,10 @@ function AdminDashboard() {
       Authorization: `Bearer ${localStorage.getItem("access")}`,
     },
   });
+
+  // =====================================
+  // Fetch Dashboard API
+  // =====================================
 
   useEffect(() => {
     fetchDashboardData();
@@ -187,21 +229,31 @@ function AdminDashboard() {
           ? data.recent_detections
           : [],
       });
+
     } catch (err) {
       console.error("Dashboard error:", err);
 
       setError(
         err.response?.data?.detail || t("errorMessage")
       );
+
     } finally {
       setLoading(false);
     }
   };
 
+  // =====================================
+  // Navigation
+  // =====================================
+
   const handleNavigation = (path) => {
     setSidebarOpen(false);
     navigate(path);
   };
+
+  // =====================================
+  // Logout
+  // =====================================
 
   const handleLogout = async () => {
     const confirmLogout = window.confirm(t("confirmLogout"));
@@ -230,6 +282,10 @@ function AdminDashboard() {
     }
   };
 
+  // =====================================
+  // Sidebar Menu
+  // =====================================
+
   const menuItems = [
     {
       title: t("dashboard"),
@@ -247,15 +303,15 @@ function AdminDashboard() {
       path: "/admin-crops",
     },
     {
-  title: t("diseases"),
-  icon: Leaf,
-  path: "/admin-diseases",
-},
-{
-  title: t("guidance"),
-  icon: BookOpenCheck,
-  path: "/admin-guidance",
-},
+      title: t("diseases"),
+      icon: Leaf,
+      path: "/admin-diseases",
+    },
+    {
+      title: t("guidance"),
+      icon: BookOpenCheck,
+      path: "/admin-guidance",
+    },
     {
       title: t("records"),
       icon: ScanSearch,
@@ -267,6 +323,10 @@ function AdminDashboard() {
       path: "/admin-settings",
     },
   ];
+
+  // =====================================
+  // Statistics Cards
+  // =====================================
 
   const statCards = [
     {
@@ -313,6 +373,10 @@ function AdminDashboard() {
     },
   ];
 
+  // =====================================
+  // Date Formatting
+  // =====================================
+
   const formatDate = (date) => {
     if (!date) return "N/A";
 
@@ -320,6 +384,10 @@ function AdminDashboard() {
       language === "bn" ? "bn-BD" : "en-US"
     );
   };
+
+  // =====================================
+  // Status Translation
+  // =====================================
 
   const getStatusLabel = (status) => {
     if (!status) return t("unknown");
@@ -339,41 +407,68 @@ function AdminDashboard() {
     return status;
   };
 
+  // =====================================
+  // Main JSX
+  // =====================================
+
   return (
     <div style={styles.layout}>
 
-      {sidebarOpen && (
+      {/* Mobile Sidebar Overlay */}
+      {isMobile && sidebarOpen && (
         <div
           style={styles.overlay}
           onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
         />
       )}
 
-      {/* Sidebar */}
+      {/* =====================================
+          Sidebar
+      ===================================== */}
+
       <aside
         style={{
           ...styles.sidebar,
-          transform: sidebarOpen
-            ? "translateX(0)"
-            : undefined,
+
+          width: isMobile ? "min(280px, 85vw)" : "255px",
+          minWidth: isMobile ? "min(280px, 85vw)" : "255px",
+
+          transform: isMobile
+            ? sidebarOpen
+              ? "translateX(0)"
+              : "translateX(-100%)"
+            : "translateX(0)",
         }}
       >
+
+        {/* Logo */}
         <div style={styles.logoArea}>
           <div style={styles.logoIcon}>
             <Leaf size={25} />
           </div>
 
           <div>
-            <h2 style={styles.logoTitle}>CropCare AI</h2>
+            <h2 style={styles.logoTitle}>
+              CropCare AI
+            </h2>
+
             <p style={styles.logoSubtitle}>
               {t("adminPanel")}
             </p>
           </div>
 
+          {/* Mobile Close Button */}
           <button
-            style={styles.closeButton}
+            style={{
+              ...styles.closeButton,
+              display: isMobile ? "flex" : "none",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
             onClick={() => setSidebarOpen(false)}
             type="button"
+            aria-label="Close navigation menu"
           >
             <X size={21} />
           </button>
@@ -385,8 +480,11 @@ function AdminDashboard() {
             <CircleUserRound size={27} />
           </div>
 
-          <div>
-            <h4 style={styles.adminName}>{adminName}</h4>
+          <div style={styles.adminText}>
+            <h4 style={styles.adminName}>
+              {adminName}
+            </h4>
+
             <p style={styles.adminRole}>
               {t("administrator")}
             </p>
@@ -436,22 +534,50 @@ function AdminDashboard() {
         </button>
       </aside>
 
-      {/* Main Area */}
-      <main style={styles.main}>
+      {/* =====================================
+          Main Area
+      ===================================== */}
 
-        {/* Topbar */}
-        <header style={styles.topbar}>
+      <main
+        style={{
+          ...styles.main,
+          marginLeft: isMobile ? "0" : "255px",
+          width: isMobile ? "100%" : "calc(100% - 255px)",
+        }}
+      >
+
+        {/* =====================================
+            Topbar
+        ===================================== */}
+
+        <header
+          style={{
+            ...styles.topbar,
+            padding: isMobile ? "12px 14px" : "15px 28px",
+          }}
+        >
           <div style={styles.topbarLeft}>
+
+            {/* Hamburger Menu */}
             <button
-              style={styles.menuButton}
+              style={{
+                ...styles.menuButton,
+                display: isMobile ? "flex" : "none",
+              }}
               onClick={() => setSidebarOpen(true)}
               type="button"
+              aria-label="Open navigation menu"
             >
               <Menu size={23} />
             </button>
 
-            <div>
-              <h1 style={styles.pageTitle}>
+            <div style={styles.titleContainer}>
+              <h1
+                style={{
+                  ...styles.pageTitle,
+                  fontSize: isMobile ? "16px" : "21px",
+                }}
+              >
                 {t("adminDashboard")}
               </h1>
 
@@ -461,44 +587,86 @@ function AdminDashboard() {
             </div>
           </div>
 
-          <div style={styles.topbarRight}>
+          <div
+            style={{
+              ...styles.topbarRight,
+              gap: isMobile ? "7px" : "15px",
+            }}
+          >
 
             {/* Language Switcher */}
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              style={styles.languageSelect}
+              style={{
+                ...styles.languageSelect,
+                padding: isMobile ? "7px 6px" : "9px 12px",
+                fontSize: isMobile ? "11px" : "13px",
+              }}
               aria-label="Select language"
             >
               <option value="en">English</option>
               <option value="bn">বাংলা</option>
             </select>
 
+            {/* Notifications */}
             <button
-              style={styles.iconButton}
+              style={{
+                ...styles.iconButton,
+                width: isMobile ? "34px" : "40px",
+                height: isMobile ? "34px" : "40px",
+              }}
               title={t("notifications")}
               type="button"
             >
               <Bell size={20} />
             </button>
 
-            <div style={styles.topbarAvatar}>
+            {/* Profile Icon */}
+            <div
+              style={{
+                ...styles.topbarAvatar,
+                width: isMobile ? "34px" : "40px",
+                height: isMobile ? "34px" : "40px",
+              }}
+            >
               <CircleUserRound size={23} />
             </div>
           </div>
         </header>
 
-        {/* Dashboard Content */}
-        <div style={styles.content}>
+        {/* =====================================
+            Dashboard Content
+        ===================================== */}
+
+        <div
+          style={{
+            ...styles.content,
+            padding: isMobile ? "18px 14px" : "28px",
+          }}
+        >
 
           {/* Welcome Card */}
-          <section style={styles.welcomeCard}>
-            <div>
+          <section
+            style={{
+              ...styles.welcomeCard,
+              padding: isMobile ? "20px" : "30px",
+              marginBottom: isMobile ? "22px" : "30px",
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: isMobile ? "flex-start" : "center",
+            }}
+          >
+            <div style={styles.welcomeText}>
               <p style={styles.welcomeSmall}>
                 CROPCARE AI ADMINISTRATION
               </p>
 
-              <h2 style={styles.welcomeTitle}>
+              <h2
+                style={{
+                  ...styles.welcomeTitle,
+                  fontSize: isMobile ? "21px" : "25px",
+                }}
+              >
                 {t("adminWelcome")}
               </h2>
 
@@ -507,12 +675,17 @@ function AdminDashboard() {
               </p>
             </div>
 
-            <div style={styles.welcomeIcon}>
+            <div
+              style={{
+                ...styles.welcomeIcon,
+                display: isMobile ? "none" : "block",
+              }}
+            >
               <ShieldCheck size={65} />
             </div>
           </section>
 
-          {/* Error */}
+          {/* Error Message */}
           {error && (
             <div style={styles.errorBox}>
               {error}
@@ -527,8 +700,14 @@ function AdminDashboard() {
             </div>
           )}
 
-          {/* Overview */}
-          <div style={styles.sectionHeader}>
+          {/* Overview Header */}
+          <div
+            style={{
+              ...styles.sectionHeader,
+              flexWrap: isMobile ? "wrap" : "nowrap",
+              alignItems: isMobile ? "flex-start" : "center",
+            }}
+          >
             <div>
               <h2 style={styles.sectionTitle}>
                 {t("overview")}
@@ -540,7 +719,11 @@ function AdminDashboard() {
             </div>
 
             <button
-              style={styles.refreshButton}
+              style={{
+                ...styles.refreshButton,
+                padding: isMobile ? "8px 10px" : "10px 15px",
+                fontSize: isMobile ? "12px" : "13px",
+              }}
               onClick={fetchDashboardData}
               disabled={loading}
               type="button"
@@ -550,35 +733,66 @@ function AdminDashboard() {
             </button>
           </div>
 
-          {/* Statistics */}
-          <section style={styles.statsGrid}>
+          {/* =====================================
+              Statistics Cards
+          ===================================== */}
+
+          <section
+            style={{
+              ...styles.statsGrid,
+              gridTemplateColumns: isMobile
+                ? "repeat(2, minmax(0, 1fr))"
+                : "repeat(auto-fit, minmax(175px, 1fr))",
+              gap: isMobile ? "12px" : "17px",
+            }}
+          >
             {statCards.map((card) => {
               const Icon = card.icon;
 
               return (
-                <div key={card.title} style={styles.statCard}>
+                <div
+                  key={card.title}
+                  style={{
+                    ...styles.statCard,
+                    padding: isMobile ? "14px" : "20px",
+                    minWidth: 0,
+                  }}
+                >
                   <div style={styles.statTop}>
                     <div
                       style={{
                         ...styles.statIcon,
                         background: card.background,
                         color: card.color,
+                        width: isMobile ? "39px" : "45px",
+                        height: isMobile ? "39px" : "45px",
                       }}
                     >
                       <Icon size={23} />
                     </div>
 
                     <ArrowUpRight
-                      size={19}
+                      size={18}
                       color="#94a3b8"
                     />
                   </div>
 
-                  <p style={styles.statTitle}>
+                  <p
+                    style={{
+                      ...styles.statTitle,
+                      fontSize: isMobile ? "11px" : "13px",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
                     {card.title}
                   </p>
 
-                  <h2 style={styles.statValue}>
+                  <h2
+                    style={{
+                      ...styles.statValue,
+                      fontSize: isMobile ? "23px" : "27px",
+                    }}
+                  >
                     {loading ? "..." : card.value}
                   </h2>
                 </div>
@@ -586,15 +800,29 @@ function AdminDashboard() {
             })}
           </section>
 
-          {/* Quick Actions */}
+          {/* =====================================
+              Quick Actions
+          ===================================== */}
+
           <section style={styles.quickSection}>
             <h2 style={styles.sectionTitle}>
               {t("quickActions")}
             </h2>
 
-            <div style={styles.quickGrid}>
+            <div
+              style={{
+                ...styles.quickGrid,
+                gridTemplateColumns: isMobile
+                  ? "1fr"
+                  : "repeat(auto-fit, minmax(170px, 1fr))",
+                gap: isMobile ? "10px" : "15px",
+              }}
+            >
               <button
-                style={styles.quickCard}
+                style={{
+                  ...styles.quickCard,
+                  padding: isMobile ? "14px" : "19px",
+                }}
                 onClick={() => handleNavigation("/admin-users")}
                 type="button"
               >
@@ -603,7 +831,10 @@ function AdminDashboard() {
               </button>
 
               <button
-                style={styles.quickCard}
+                style={{
+                  ...styles.quickCard,
+                  padding: isMobile ? "14px" : "19px",
+                }}
                 onClick={() => handleNavigation("/admin-crops")}
                 type="button"
               >
@@ -612,7 +843,10 @@ function AdminDashboard() {
               </button>
 
               <button
-                style={styles.quickCard}
+                style={{
+                  ...styles.quickCard,
+                  padding: isMobile ? "14px" : "19px",
+                }}
                 onClick={() => handleNavigation("/admin-diseases")}
                 type="button"
               >
@@ -621,7 +855,10 @@ function AdminDashboard() {
               </button>
 
               <button
-                style={styles.quickCard}
+                style={{
+                  ...styles.quickCard,
+                  padding: isMobile ? "14px" : "19px",
+                }}
                 onClick={() => handleNavigation("/admin-detections")}
                 type="button"
               >
@@ -630,7 +867,10 @@ function AdminDashboard() {
               </button>
 
               <button
-                style={styles.quickCard}
+                style={{
+                  ...styles.quickCard,
+                  padding: isMobile ? "14px" : "19px",
+                }}
                 onClick={() => handleNavigation("/admin-settings")}
                 type="button"
               >
@@ -640,9 +880,22 @@ function AdminDashboard() {
             </div>
           </section>
 
-          {/* Recent Detections */}
-          <section style={styles.tableCard}>
-            <div style={styles.tableHeader}>
+          {/* =====================================
+              Recent Detection Records
+          ===================================== */}
+
+          <section
+            style={{
+              ...styles.tableCard,
+              padding: isMobile ? "14px" : "22px",
+            }}
+          >
+            <div
+              style={{
+                ...styles.tableHeader,
+                flexWrap: isMobile ? "wrap" : "nowrap",
+              }}
+            >
               <div>
                 <h2 style={styles.sectionTitle}>
                   {t("recentRecords")}
@@ -678,15 +931,19 @@ function AdminDashboard() {
                       <th style={styles.th}>
                         {t("detectionId")}
                       </th>
+
                       <th style={styles.th}>
                         {t("user")}
                       </th>
+
                       <th style={styles.th}>
                         {t("disease")}
                       </th>
+
                       <th style={styles.th}>
                         {t("status")}
                       </th>
+
                       <th style={styles.th}>
                         {t("date")}
                       </th>
@@ -731,8 +988,17 @@ function AdminDashboard() {
             )}
           </section>
 
-          {/* Footer */}
-          <footer style={styles.footer}>
+          {/* =====================================
+              Footer
+          ===================================== */}
+
+          <footer
+            style={{
+              ...styles.footer,
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: isMobile ? "flex-start" : "center",
+            }}
+          >
             <p>
               © 2026 CropCare AI | {t("adminDashboard")}
             </p>
@@ -745,15 +1011,23 @@ function AdminDashboard() {
   );
 }
 
+// =====================================
+// Component Styles
+// =====================================
+
 const styles = {
   layout: {
     display: "flex",
+    width: "100%",
     minHeight: "100vh",
     background: "#f1f5f9",
     fontFamily: "Arial, sans-serif",
     color: "#1e293b",
+    overflowX: "hidden",
+    boxSizing: "border-box",
   },
 
+  // Sidebar
   sidebar: {
     width: "255px",
     minWidth: "255px",
@@ -778,6 +1052,7 @@ const styles = {
     gap: "11px",
     padding: "0 8px 25px",
     borderBottom: "1px solid rgba(255,255,255,0.15)",
+    flexShrink: 0,
   },
 
   logoIcon: {
@@ -788,6 +1063,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
 
   logoTitle: {
@@ -808,6 +1084,7 @@ const styles = {
     background: "transparent",
     border: "none",
     cursor: "pointer",
+    padding: "7px",
   },
 
   adminInfo: {
@@ -815,6 +1092,12 @@ const styles = {
     alignItems: "center",
     gap: "12px",
     padding: "22px 8px",
+    minWidth: 0,
+  },
+
+  adminText: {
+    minWidth: 0,
+    overflow: "hidden",
   },
 
   avatar: {
@@ -826,11 +1109,13 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
 
   adminName: {
     margin: 0,
     fontSize: "14px",
+    overflowWrap: "anywhere",
   },
 
   adminRole: {
@@ -893,14 +1178,19 @@ const styles = {
     border: "none",
     borderRadius: "8px",
     cursor: "pointer",
+    flexShrink: 0,
   },
 
+  // Main
   main: {
     flex: 1,
     minWidth: 0,
     marginLeft: "255px",
+    boxSizing: "border-box",
+    maxWidth: "100%",
   },
 
+  // Topbar
   topbar: {
     minHeight: "78px",
     background: "white",
@@ -909,31 +1199,42 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: "15px",
+    gap: "10px",
+    boxSizing: "border-box",
+    width: "100%",
   },
 
   topbarLeft: {
     display: "flex",
     alignItems: "center",
-    gap: "15px",
+    gap: "10px",
+    minWidth: 0,
+    flex: 1,
+  },
+
+  titleContainer: {
+    minWidth: 0,
   },
 
   pageTitle: {
     margin: 0,
     fontSize: "21px",
     color: "#123b2a",
+    overflowWrap: "anywhere",
   },
 
   pageSubtitle: {
     margin: "5px 0 0",
     fontSize: "12px",
     color: "#64748b",
+    overflowWrap: "anywhere",
   },
 
   topbarRight: {
     display: "flex",
     alignItems: "center",
     gap: "15px",
+    flexShrink: 0,
   },
 
   languageSelect: {
@@ -944,6 +1245,7 @@ const styles = {
     color: "#166534",
     cursor: "pointer",
     fontSize: "13px",
+    maxWidth: "100%",
   },
 
   iconButton: {
@@ -953,6 +1255,10 @@ const styles = {
     background: "white",
     borderRadius: "9px",
     cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
   },
 
   topbarAvatar: {
@@ -964,21 +1270,34 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
 
   menuButton: {
     display: "none",
-    background: "white",
-    border: "none",
+    alignItems: "center",
+    justifyContent: "center",
+    background: "#f0fdf4",
+    color: "#166534",
+    border: "1px solid #dcfce7",
+    borderRadius: "8px",
+    width: "40px",
+    height: "40px",
+    flexShrink: 0,
     cursor: "pointer",
   },
 
+  // Dashboard Content
   content: {
     maxWidth: "1500px",
     margin: "0 auto",
     padding: "28px",
+    width: "100%",
+    boxSizing: "border-box",
+    minWidth: 0,
   },
 
+  // Welcome Card
   welcomeCard: {
     background: "linear-gradient(120deg, #14532d, #15803d)",
     color: "white",
@@ -989,6 +1308,14 @@ const styles = {
     alignItems: "center",
     gap: "20px",
     marginBottom: "30px",
+    boxSizing: "border-box",
+    width: "100%",
+    minWidth: 0,
+  },
+
+  welcomeText: {
+    minWidth: 0,
+    flex: 1,
   },
 
   welcomeSmall: {
@@ -996,46 +1323,57 @@ const styles = {
     letterSpacing: "1.5px",
     color: "#bbf7d0",
     fontWeight: 700,
+    overflowWrap: "anywhere",
   },
 
   welcomeTitle: {
     fontSize: "25px",
     margin: "10px 0",
+    overflowWrap: "anywhere",
   },
 
   welcomeDescription: {
     color: "#dcfce7",
     fontSize: "13px",
     lineHeight: 1.6,
+    maxWidth: "550px",
+    overflowWrap: "anywhere",
   },
 
   welcomeIcon: {
     color: "#bbf7d0",
     padding: "15px",
+    flexShrink: 0,
   },
 
+  // Section Header
   sectionHeader: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: "12px",
     marginBottom: "18px",
+    minWidth: 0,
   },
 
   sectionTitle: {
     margin: 0,
     fontSize: "18px",
     color: "#123b2a",
+    overflowWrap: "anywhere",
   },
 
   sectionSubtitle: {
     margin: "6px 0 0",
     color: "#64748b",
     fontSize: "12px",
+    overflowWrap: "anywhere",
   },
 
   refreshButton: {
     display: "flex",
     alignItems: "center",
+    justifyContent: "center",
     gap: "7px",
     padding: "10px 15px",
     border: "1px solid #bbf7d0",
@@ -1043,12 +1381,15 @@ const styles = {
     background: "white",
     color: "#166534",
     cursor: "pointer",
+    flexShrink: 0,
   },
 
+  // Statistics
   statsGrid: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
     gap: "17px",
+    width: "100%",
   },
 
   statCard: {
@@ -1056,6 +1397,7 @@ const styles = {
     border: "1px solid #e2e8f0",
     borderRadius: "12px",
     padding: "20px",
+    boxSizing: "border-box",
   },
 
   statTop: {
@@ -1085,8 +1427,10 @@ const styles = {
     color: "#123b2a",
   },
 
+  // Quick Actions
   quickSection: {
     marginTop: "32px",
+    minWidth: 0,
   },
 
   quickGrid: {
@@ -1094,6 +1438,7 @@ const styles = {
     gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
     gap: "15px",
     marginTop: "17px",
+    width: "100%",
   },
 
   quickCard: {
@@ -1108,14 +1453,20 @@ const styles = {
     fontWeight: 600,
     cursor: "pointer",
     textAlign: "left",
+    minWidth: 0,
+    overflowWrap: "anywhere",
   },
 
+  // Detection Table
   tableCard: {
     marginTop: "32px",
     background: "white",
     border: "1px solid #e2e8f0",
     borderRadius: "12px",
     padding: "22px",
+    minWidth: 0,
+    boxSizing: "border-box",
+    width: "100%",
   },
 
   tableHeader: {
@@ -1134,11 +1485,13 @@ const styles = {
     padding: "10px 14px",
     cursor: "pointer",
     fontWeight: 600,
+    flexShrink: 0,
   },
 
   tableWrapper: {
     width: "100%",
     overflowX: "auto",
+    WebkitOverflowScrolling: "touch",
   },
 
   table: {
@@ -1153,12 +1506,14 @@ const styles = {
     background: "#f8fafc",
     color: "#64748b",
     fontSize: "12px",
+    whiteSpace: "nowrap",
   },
 
   td: {
     padding: "14px 13px",
     borderBottom: "1px solid #e2e8f0",
     fontSize: "12px",
+    whiteSpace: "nowrap",
   },
 
   statusBadge: {
@@ -1170,6 +1525,7 @@ const styles = {
     fontSize: "11px",
   },
 
+  // Empty State
   emptyText: {
     textAlign: "center",
     padding: "30px",
@@ -1177,12 +1533,14 @@ const styles = {
     fontSize: "13px",
   },
 
+  // Error
   errorBox: {
     padding: "15px",
     background: "#fee2e2",
     color: "#b91c1c",
     borderRadius: "8px",
     marginBottom: "20px",
+    overflowWrap: "anywhere",
   },
 
   retryButton: {
@@ -1191,6 +1549,7 @@ const styles = {
     cursor: "pointer",
   },
 
+  // Footer
   footer: {
     display: "flex",
     justifyContent: "space-between",
@@ -1202,11 +1561,13 @@ const styles = {
     padding: "15px 0",
   },
 
+  // Mobile Sidebar Overlay
   overlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.45)",
+    background: "rgba(0,0,0,0.50)",
     zIndex: 99,
+    cursor: "pointer",
   },
 };
 
